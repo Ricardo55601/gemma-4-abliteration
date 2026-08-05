@@ -1,0 +1,16 @@
+{
+  "name": "finreader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "财报阅读器 — 10-K/10-Q PDF 阅读 PWA",
+  "type": "module",
+  "scripts": {
+    "vendor": "node tools/vendor.mjs",
+    "serve": "python3 -m http.server 8000",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "pdfjs-dist": "6.2.108"
+  }
+}
