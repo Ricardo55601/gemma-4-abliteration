@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<title>财报阅读器</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <span id="topbar-title">财报阅读器</span>
+    <span id="page-indicator" hidden>
+      <input id="page-jump" type="number" inputmode="numeric" min="1" aria-label="跳转页码"> / <span id="page-total"></span>
+    </span>
+    <span id="zoom-controls" hidden>
+      <button id="zoom-out" aria-label="缩小">−</button><button id="zoom-fit" aria-label="适应宽度">⤢</button><button id="zoom-in" aria-label="放大">+</button>
+    </span>
+  </header>
+
+  <main id="views">
+    <!-- 阅读 -->
+    <section id="view-reader" class="view" data-view="reader">
+      <div id="reader-empty" class="empty-state">
+        <p>还没有打开财报</p>
+        <p class="hint">去「文库」上传或选择一份 PDF 财报</p>
+        <button id="reader-open-library" class="btn primary">打开文库</button>
+      </div>
+      <div id="pdf-scroller" hidden>
+        <div id="pdf-pages"></div>
+      </div>
+      <button id="selection-lookup" class="pill" hidden>查询</button>
+    </section>
+
+    <!-- 指标 -->
+    <section id="view-metrics" class="view" data-view="metrics" hidden>
+      <div class="panel">
+        <div class="row">
+          <input id="ticker-input" type="text" placeholder="股票代码，如 AAPL（或 10 位 CIK）" autocapitalize="characters" autocomplete="off">
+          <button id="metrics-fetch" class="btn primary">查询</button>
+        </div>
+        <div class="row seg" role="tablist" id="period-mode">
+          <button class="seg-btn active" data-mode="annual">年度</button>
+          <button class="seg-btn" data-mode="quarterly">季度</button>
+        </div>
+        <div class="row" id="period-range" hidden>
+          <label>从 <select id="period-start"></select></label>
+          <label>到 <select id="period-end"></select></label>
+        </div>
+        <div id="metric-chips" class="chips"></div>
+        <div id="metrics-status" class="status"></div>
+        <div id="metrics-result"></div>
+        <div class="row" id="extract-row" hidden>
+          <button id="extract-btn" class="btn">从当前 PDF 提取指标</button>
+        </div>
+        <div id="extract-result"></div>
+      </div>
+    </section>
+
+    <!-- 问答 -->
+    <section id="view-qa" class="view" data-view="qa" hidden>
+      <div id="qa-messages"></div>
+      <div id="qa-inputbar">
+        <textarea id="qa-input" rows="1" placeholder="问点什么，比如：这季度毛利率怎么变的？"></textarea>
+        <button id="qa-send" class="btn primary">发送</button>
+        <button id="qa-stop" class="btn" hidden>停止</button>
+      </div>
+    </section>
+
+    <!-- 文库 -->
+    <section id="view-library" class="view" data-view="library" hidden>
+      <div class="panel">
+        <label class="btn primary block" for="file-input">＋ 上传财报 PDF</label>
+        <input id="file-input" type="file" accept="application/pdf" hidden>
+        <p class="hint">可上传同一公司多期财报，建立本地历史数据</p>
+        <ul id="doc-list"></ul>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section id="view-settings" class="view" data-view="settings" hidden>
+      <div class="panel">
+        <h2>AI 接口（OpenAI 兼容）</h2>
+        <label class="field">Base URL
+          <input id="set-llm-base" type="url" placeholder="https://api.openai.com/v1" autocomplete="off">
+        </label>
+        <label class="field">API Key
+          <input id="set-llm-key" type="password" placeholder="sk-..." autocomplete="off">
+        </label>
+        <label class="field">模型
+          <input id="set-llm-model" type="text" placeholder="gpt-5.2" autocomplete="off">
+        </label>
+        <p class="hint">Key 仅明文保存在本机浏览器 localStorage，建议使用低额度 Key。</p>
+        <p id="settings-error" class="error" hidden></p>
+        <button id="settings-save" class="btn primary">保存</button>
+        <h2>存储</h2>
+        <p id="storage-info" class="hint"></p>
+        <h2>关于</h2>
+        <p class="hint">名词释义内置离线词典；指标历史来自 SEC EDGAR 公开 XBRL 数据（免费、无需注册）与你上传的 PDF。</p>
+      </div>
+    </section>
+  </main>
+
+  <nav id="tabbar">
+    <button class="tab active" data-view="reader">📖<span>阅读</span></button>
+    <button class="tab" data-view="metrics">📊<span>指标</span></button>
+    <button class="tab" data-view="qa">💬<span>问答</span></button>
+    <button class="tab" data-view="library">🗂<span>文库</span></button>
+    <button class="tab" data-view="settings">⚙️<span>设置</span></button>
+  </nav>
+
+  <!-- 底部弹出卡片 -->
+  <div id="sheet-backdrop" hidden></div>
+  <div id="sheet" hidden>
+    <div id="sheet-handle"></div>
+    <div id="sheet-content"></div>
+  </div>
+
+  <div id="toast" hidden></div>
+</div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
